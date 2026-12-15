@@ -1,4 +1,4 @@
-FROM node:20-bookworm-slim
+FROM node:22-bookworm-slim
 
 # Install Python 3, FFmpeg, and yt-dlp binary
 RUN apt-get update
