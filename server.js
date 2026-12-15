@@ -47,7 +47,8 @@ app.post('/extract', async (req, res) => {
         'user-agent:Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0 Safari/537.36'
       ],
       noPlaylist: true,
-      extractorArgs: 'youtube:player_client=android,web_safari'
+      // YouTube requires solving a JavaScript challenge; yt-dlp uses Node 22+ for it
+      jsRuntimes: 'node'
     };
 
     if (fs.existsSync(COOKIES_PATH)) options.cookies = COOKIES_PATH;
@@ -86,4 +87,17 @@ app.post('/extract', async (req, res) => {
   }
 });
 
-app.listen(port, () => console.log(`yt-audio-server is listening on port ${port}`));
+// YouTube changes often, so refresh yt-dlp on every start. If it fails, keep the installed copy.
+async function updateYtDlp() {
+  try {
+    const result = await youtubedl.update();
+    console.log('yt-dlp update:', result.stdout);
+  } catch (error) {
+    console.error('yt-dlp update failed, using installed version:', error.message);
+  }
+}
+
+app.listen(port, () => {
+  console.log(`yt-audio-server is listening on port ${port}`);
+  updateYtDlp();
+});
